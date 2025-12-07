@@ -1,2 +1,19 @@
+# Python
 venv/
 rmt-env/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Data
+outputs/
+*.wav
+*.mp3
+*.m4a
+
+# IDEs
+.vscode/
+.idea/
+.DS_Store
+
+/model_cache

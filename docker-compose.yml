@@ -1,0 +1,18 @@
+services:
+  emotion-detector:
+    build: .
+    container_name: emotion-detector
+    
+    volumes:
+      - ./audio_samples:/app/audio_samples:ro
+      - ./outputs:/app/outputs
+      - ./Intent_detector.py:/app/Intent_detector.py:ro
+      - ./text.py:/app/text.py:ro
+    
+    environment:
+      - PYTHONUNBUFFERED=1
+      - HF_HOME=/app/.cache
+      - HF_HUB_OFFLINE=1
+    
+    stdin_open: true
+    tty: true
