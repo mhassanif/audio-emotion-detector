@@ -30,7 +30,7 @@ warnings.filterwarnings("ignore")
 class VoiceSpeakerIdentifier:
     """Identifies speakers using ONLY voice characteristics."""
     
-    def _init_(self, sr: int = 16000, num_speakers: int = 2):
+    def __init__(self, sr: int = 16000, num_speakers: int = 2):
         self.sr = sr
         self.num_speakers = num_speakers
         self.speaker_profiles = {}
@@ -199,7 +199,7 @@ class VoiceSentimentAnalyzer:
     This analyzes HOW something is said, not WHAT is said.
     """
     
-    def _init_(self, model_name: str = "ehcalabres/wav2vec2-lg-xlsr-en-speech-emotion-recognition"):
+    def __init__(self, model_name: str = "ehcalabres/wav2vec2-lg-xlsr-en-speech-emotion-recognition"):
         self.model_name = model_name
         self.model = None
         self.feature_extractor = None
@@ -395,7 +395,7 @@ class TextSentimentAnalyzer:
     Pure ML - no hardcoded keywords.
     """
     
-    def _init_(self, model_name: str = "cardiffnlp/twitter-roberta-base-sentiment-latest"):
+    def __init__(self, model_name: str = "cardiffnlp/twitter-roberta-base-sentiment-latest"):
         from transformers import pipeline
         
         print(f"      Loading Text Sentiment model...", file=sys.stderr)
@@ -467,7 +467,7 @@ class MultimodalFusion:
       - Fused: Detects sarcasm!
     """
     
-    def _init_(self, voice_weight: float = 0.4, text_weight: float = 0.6):
+    def __init__(self, voice_weight: float = 0.4, text_weight: float = 0.6):
         total = voice_weight + text_weight
         self.voice_weight = voice_weight / total
         self.text_weight = text_weight / total
@@ -544,7 +544,7 @@ class MultimodalFusion:
 class ZeroShotRoleDetector:
     """Detects Agent/Customer roles using ML (no hardcoded patterns)."""
     
-    def _init_(self):
+    def __init__(self):
         try:
             from transformers import pipeline
             print("      Loading Role Detection model...", file=sys.stderr)
@@ -596,7 +596,7 @@ class ZeroShotRoleDetector:
 class SatisfactionAnalyzer:
     """Analyzes customer satisfaction using semantic similarity."""
     
-    def _init_(self):
+    def __init__(self):
         from sentence_transformers import SentenceTransformer
         print("      Loading Satisfaction model...", file=sys.stderr)
         self.model = SentenceTransformer('all-MiniLM-L6-v2')
@@ -686,7 +686,7 @@ class MultimodalCallAnalyzer:
     - Satisfaction: Semantic + sentiment analysis
     """
     
-    def _init_(self, voice_weight: float = 0.4, text_weight: float = 0.6):
+    def __init__(self, voice_weight: float = 0.4, text_weight: float = 0.6):
         import whisper
         
         print("=" * 70, file=sys.stderr)
@@ -895,5 +895,5 @@ Examples:
     print(output)
 
 
-if _name_ == "_main_":
+if __name__ == "__main__":
     main()

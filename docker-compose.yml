@@ -1,18 +1,16 @@
 services:
-  emotion-detector:
+  nlp-service:
     build: .
-    container_name: emotion-detector
-    
+    image: nlp-service:latest
     volumes:
-      - ./audio_samples:/app/audio_samples:ro
-      - ./outputs:/app/outputs
-      - ./Intent_detector.py:/app/Intent_detector.py:ro
-      - ./text.py:/app/text.py:ro
-    
+      # Map audio samples to container for processing
+      - ./audio_samples:/app/audio_samples
+      # Map model cache to local folder so it is visible on host
+      - ./model_cache:/app/model_cache
     environment:
-      - PYTHONUNBUFFERED=1
-      - HF_HOME=/app/.cache
-      - HF_HUB_OFFLINE=1
-    
-    stdin_open: true
-    tty: true
+      # Ensure all tools use this directory
+      - HF_HOME=/app/model_cache
+      - XDG_CACHE_HOME=/app/model_cache
+      - SENTENCE_TRANSFORMERS_HOME=/app/model_cache
+    # Keep alive for exec commands
+    entrypoint: ["tail", "-f", "/dev/null"]

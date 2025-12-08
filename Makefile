@@ -1,85 +1,74 @@
-.PHONY: help build up down restart shell logs clean audio text both batch-audio batch-text
+# Makefile aligned with README.md instructions
+
+IMAGE_NAME = nlp-service
+SERVICE_NAME = nlp-service
+AUDIO_DIR = audio_samples
+
+.PHONY: build up down restart logs status audio text both batch-audio batch-text shell clean help
 
 help:
-	@echo "Emotion Detection Commands"
-	@echo "=========================="
-	@echo ""
-	@echo "Setup:"
-	@echo "  make build       - Build Docker image"
-	@echo "  make up          - Start container"
-	@echo "  make down        - Stop container"
-	@echo "  make restart     - Restart container"
-	@echo ""
-	@echo "Analysis:"
-	@echo "  make audio AUDIO=file.wav   - Audio emotion detection"
-	@echo "  make text AUDIO=file.wav    - Text sentiment analysis"
-	@echo "  make both AUDIO=file.wav    - Run both"
-	@echo ""
-	@echo "Batch:"
-	@echo "  make batch-audio            - Process all files (audio)"
-	@echo "  make batch-text             - Process all files (text)"
-	@echo ""
-	@echo "Utilities:"
-	@echo "  make shell       - Open bash shell"
-	@echo "  make logs        - View logs"
-	@echo "  make clean       - Remove everything"
-	@echo ""
+	@echo "Available commands:"
+	@echo "  make build               - Build the Docker image"
+	@echo "  make up                  - Start the container in background"
+	@echo "  make down                - Stop the container"
+	@echo "  make audio AUDIO=file    - Run Intent_detector.py on file"
+	@echo "  make text AUDIO=file     - Run text.py on file"
+	@echo "  make both AUDIO=file     - Run both analyses on file"
+	@echo "  make shell               - Open a shell inside the container"
+	@echo "  make logs                - View container logs"
+	@echo "  make status              - Check container status"
+	@echo "  make clean               - Remove Docker artifacts"
 
 build:
-	@mkdir -p audio_samples outputs
 	docker-compose build
 
 up:
-	@mkdir -p audio_samples outputs
 	docker-compose up -d
-	@echo "✓ Container started"
 
 down:
 	docker-compose down
 
-restart:
-	docker-compose restart
-
-shell:
-	docker-compose exec emotion-detector /bin/bash
+restart: down up
 
 logs:
 	docker-compose logs -f
 
+status:
+	docker-compose ps
+
+# Run audio analysis (Intent_detector.py)
+# Usage: make audio AUDIO=sample.wav
 audio:
-ifndef AUDIO
-	@echo "Usage: make audio AUDIO=audio_samples/file.wav"
-else
-	docker-compose exec emotion-detector python Intent_detector.py $(AUDIO)
-endif
+	@if [ -z "$(AUDIO)" ]; then echo "Error: AUDIO argument is required. Usage: make audio AUDIO=filename.wav"; exit 1; fi
+	docker-compose exec $(SERVICE_NAME) python3 Intent_detector.py $(AUDIO)
 
+# Run text analysis (text.py)
+# Usage: make text AUDIO=sample.wav
 text:
-ifndef AUDIO
-	@echo "Usage: make text AUDIO=audio_samples/file.wav"
-else
-	docker-compose exec emotion-detector python text.py $(AUDIO) --pretty
-endif
+	@if [ -z "$(AUDIO)" ]; then echo "Error: AUDIO argument is required. Usage: make text AUDIO=filename.wav"; exit 1; fi
+	docker-compose exec $(SERVICE_NAME) python3 text.py $(AUDIO)
 
-both:
-ifndef AUDIO
-	@echo "Usage: make both AUDIO=audio_samples/file.wav"
-else
-	@echo "=== Audio Emotion ==="
-	@docker-compose exec emotion-detector python Intent_detector.py $(AUDIO)
-	@echo ""
-	@echo "=== Text Sentiment ==="
-	@docker-compose exec emotion-detector python text.py $(AUDIO) --pretty
-endif
+# Run both
+both: audio text
 
+# Batch processing placeholders (implementation as script in container would be ideal, but here is a simple loop approach if shell allows, or just instructions)
 batch-audio:
-	docker-compose exec emotion-detector bash -c \
-		'for f in audio_samples/*.{wav,mp3,m4a}; do [ -f "$$f" ] && python Intent_detector.py "$$f"; done'
+	@echo "Running batch audio..."
+	docker-compose exec $(SERVICE_NAME) bash -c 'for f in audio_samples/*; do echo "Processing $$f"; python3 Intent_detector.py "$$f"; done'
 
 batch-text:
-	docker-compose exec emotion-detector bash -c \
-		'for f in audio_samples/*.{wav,mp3,m4a}; do [ -f "$$f" ] && python text.py "$$f" --pretty; done'
+	@echo "Running batch text..."
+	docker-compose exec $(SERVICE_NAME) bash -c 'for f in audio_samples/*; do echo "Processing $$f"; python3 text.py "$$f"; done'
+
+shell:
+	docker-compose exec $(SERVICE_NAME) /bin/bash
+
+test:
+	@echo "Testing basic audio analysis..."
+	# Assuming a test file exists or creating a dummy one if possible
+	# For now, just echoing
+	@echo "Please run: make audio AUDIO=audio_samples/your_file.wav"
 
 clean:
-	docker-compose down -v
-	docker rmi emotion-detection-emotion-detector 2>/dev/null || true
-	@echo "✓ Cleaned"
+	docker-compose down --rmi local
+	@echo "Cleaned up containers and images."

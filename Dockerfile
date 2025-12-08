@@ -1,51 +1,42 @@
-# Emotion Detection System
-FROM python:3.11.9-slim
+# Base image
+FROM python:3.10-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
-
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    ffmpeg \
-    libsndfile1 \
-    git \
-    && rm -rf /var/lib/apt/lists/*
-
+# Set working directory
 WORKDIR /app
 
-# Install Python packages
+# Install system dependencies
+# libsndfile1: for soundfile
+# ffmpeg: for librosa/audio processing
+# build-essential: for compiling some python packages if needed
+RUN apt-get update && apt-get install -y \
+    libsndfile1 \
+    ffmpeg \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements first for caching
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
 
-# Set cache location
-ENV HF_HOME=/app/.cache
+# Install python dependencies
+# Using --no-cache-dir to keep image small
+# Installing torch CPU version separately to save space
+# Upgrade pip to handle metadata inconsistencies better
+RUN pip install --upgrade pip \
+    && pip install "typing-extensions>=4.10.0" \
+    && pip install --no-cache-dir "torch>=2.6.0" --index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir -r requirements.txt
 
-# Pre-download models
-RUN echo "Loading models..." && \
-    python -c "from transformers import AutoFeatureExtractor, AutoModelForAudioClassification; \
-    print('Loading emotion model...'); \
-    AutoFeatureExtractor.from_pretrained('superb/wav2vec2-base-superb-er'); \
-    AutoModelForAudioClassification.from_pretrained('superb/wav2vec2-base-superb-er'); \
-    print('✓ Emotion model loaded')" && \
-    \
-    python -c "from transformers import pipeline; \
-    print('Loading speech model...'); \
-    asr = pipeline('automatic-speech-recognition', model='openai/whisper-small', device=-1); \
-    print('✓ Speech model loaded')" && \
-    \
-    python -c "from transformers import AutoTokenizer, AutoModelForSequenceClassification; \
-    print('Loading sentiment model...'); \
-    AutoTokenizer.from_pretrained('cardiffnlp/twitter-roberta-base-sentiment-latest'); \
-    AutoModelForSequenceClassification.from_pretrained('cardiffnlp/twitter-roberta-base-sentiment-latest'); \
-    print('✓ Sentiment model loaded')" && \
-    \
-    echo "✓ All models loaded successfully"
+# Copy the rest of the application
+COPY . .
 
-# Copy app files
-COPY Intent_detector.py text.py ./
+# Set environment variables
+# HF_HOME: Cache directory for Hugging Face models
+# XDG_CACHE_HOME: For Whisper and other tools
+# SENTENCE_TRANSFORMERS_HOME: For sentence-transformers
+ENV HF_HOME=/app/model_cache \
+    XDG_CACHE_HOME=/app/model_cache \
+    SENTENCE_TRANSFORMERS_HOME=/app/model_cache \
+    PYTHONUNBUFFERED=1
 
-# Create directories
-RUN mkdir -p audio_samples outputs
-
-CMD ["tail", "-f", "/dev/null"]
+# Default command (can be overridden)
+CMD ["python3", "Intent_detector.py", "--help"]

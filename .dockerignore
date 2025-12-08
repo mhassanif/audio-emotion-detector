@@ -1,27 +1,10 @@
-# Python
+model_cache/
 __pycache__/
-*.pyc
-venv/
-rmt-env/
-*.egg-info/
-
-# Project data
-audio_samples/
-outputs/
-*.wav
-*.mp3
-*.m4a
-
-# IDEs
-.vscode/
-.idea/
-*.swp
-.DS_Store
-
-# Git
 .git/
-.gitignore
-
-# Docs
-README.md
-*.md
+.env
+.venv/
+venv/
+*.pyc
+*.pyo
+*.pyd
+.DS_Store
