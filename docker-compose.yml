@@ -2,6 +2,8 @@ services:
   nlp-service:
     build: .
     image: nlp-service:latest
+    ports:
+      - "8000:8000"
     volumes:
       # Map audio samples to container for processing
       - ./audio_samples:/app/audio_samples
@@ -12,5 +14,27 @@ services:
       - HF_HOME=/app/model_cache
       - XDG_CACHE_HOME=/app/model_cache
       - SENTENCE_TRANSFORMERS_HOME=/app/model_cache
-    # Keep alive for exec commands
-    entrypoint: ["tail", "-f", "/dev/null"]
+    # Default command is now uvicorn from Dockerfile, but we can override or leave it.
+    # We DO NOT override entrypoint here because we want the CMD to run.
+    # Only use entrypoint if debugging or if image has 'tail -f' by default.
+    # The Dockerfile now has CMD uvicorn... which is what we want.
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+    depends_on:
+      - nlp-service
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on:
+      - prometheus

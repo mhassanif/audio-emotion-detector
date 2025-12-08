@@ -38,5 +38,6 @@ ENV HF_HOME=/app/model_cache \
     SENTENCE_TRANSFORMERS_HOME=/app/model_cache \
     PYTHONUNBUFFERED=1
 
-# Default command (can be overridden)
-CMD ["python3", "Intent_detector.py", "--help"]
+# Default command (starts API server)
+EXPOSE 8000
+CMD ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]
