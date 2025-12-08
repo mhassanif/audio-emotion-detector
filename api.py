@@ -26,11 +26,24 @@ EMOTION_DETECTED = Counter(
     ["emotion"]  # Label: happy, sad, neural
 )
 
-# Track processing time properly
+# Track Model Confidence (Scientific Metric)
+EMOTION_CONFIDENCE = Histogram(
+    "nlp_model_confidence",
+    "Model confidence score (0.0 - 1.0)",
+    buckets=[0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99]
+)
+
+# Track API Errors
+API_ERRORS = Counter(
+    "nlp_api_errors_total",
+    "Total API errors encountered"
+)
+
+# Track processing time properly (Buckets tailored for CPU inference)
 PROCESSING_TIME = Histogram(
     "nlp_processing_seconds",
     "Time spent processing audio files",
-    buckets=[1, 2, 5, 10, 20, 30, 60]
+    buckets=[1, 5, 10, 20, 30, 45, 60, 120]
 )
 
 # --- Global Model Loader ---
@@ -84,13 +97,16 @@ async def analyze_audio(file: UploadFile = File(...)):
         # Extract primary metric (Customer Satisfaction)
         # Result structure: {'customer_satisfaction': {'satisfaction_label': 'Satisfied', ...}}
         primary_emotion = "unknown"
+        confidence_score = 0.0
+        
         if isinstance(result, dict):
             satisfaction = result.get('customer_satisfaction', {})
             primary_emotion = satisfaction.get('satisfaction_label', 'unknown')
+            confidence_score = satisfaction.get('satisfaction_score', 0) / 100.0  # Normalize to 0-1
 
-        # Increment specific emotion counter (normalize to lowercase)
-        # e.g., 'satisfied', 'frustrated', 'neutral'
+        # Increment specific counters
         EMOTION_DETECTED.labels(emotion=primary_emotion.lower()).inc()
+        EMOTION_CONFIDENCE.observe(confidence_score)
         
         # Return JSON response
         return {
@@ -99,6 +115,7 @@ async def analyze_audio(file: UploadFile = File(...)):
         }
 
     except Exception as e:
+        API_ERRORS.inc()
         raise HTTPException(status_code=500, detail=str(e))
     
     finally:
