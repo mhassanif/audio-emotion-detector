@@ -21,9 +21,10 @@ build:
 up:
 	docker-compose up -d
 	@echo "Services started:"
-	@echo "  - NLP API:    http://localhost:8000/docs"
-	@echo "  - Prometheus: http://localhost:9090"
-	@echo "  - Grafana:    http://localhost:3000 (admin/admin)"
+	@echo "  - Streamlit UI: http://localhost:8501 (Use this!)"
+	@echo "  - NLP API:      http://localhost:8000/docs"
+	@echo "  - Grafana:      http://localhost:3000 (admin/admin)"
+	@echo "  - Prometheus:   http://localhost:9090"
 
 down:
 	docker-compose down

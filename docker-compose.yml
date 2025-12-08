@@ -5,19 +5,28 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      # Map audio samples to container for processing
       - ./audio_samples:/app/audio_samples
-      # Map model cache to local folder so it is visible on host
       - ./model_cache:/app/model_cache
     environment:
-      # Ensure all tools use this directory
       - HF_HOME=/app/model_cache
       - XDG_CACHE_HOME=/app/model_cache
       - SENTENCE_TRANSFORMERS_HOME=/app/model_cache
-    # Default command is now uvicorn from Dockerfile, but we can override or leave it.
-    # We DO NOT override entrypoint here because we want the CMD to run.
-    # Only use entrypoint if debugging or if image has 'tail -f' by default.
-    # The Dockerfile now has CMD uvicorn... which is what we want.
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+
+  frontend:
+    build: 
+      context: .
+      dockerfile: Dockerfile.frontend
+    image: nlp-frontend:latest
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./ui.py:/app/ui.py
+    depends_on:
+      - nlp-service
 
   prometheus:
     image: prom/prometheus:latest
@@ -34,6 +43,9 @@ services:
     image: grafana/grafana:latest
     ports:
       - "3000:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=admin
     depends_on:
