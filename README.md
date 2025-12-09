@@ -115,3 +115,10 @@ We track real business and performance metrics:
 
 **"Model download is slow"**
 -   The first run downloads ~2GB of models to `./model_cache`. This is a one-time process.
+
+## Screenshots
+
+![Dashboard](screenshots/dashboard.png)
+![API's](screenshots/apis.png)
+![Grafana](screenshots/grafana.png)
+![Prometheus](screenshots/prometheus.png)
