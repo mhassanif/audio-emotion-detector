@@ -103,22 +103,10 @@ We track real business and performance metrics:
         └── dashboards/      # JSON dashboard definitions
 ```
 
----
-
-## 🐛 Troubleshooting
-
-**"Latency graph is empty!"**
--   The dashboard uses a 5-minute average. If you only process 1 file, it might take a moment to show up as a smooth line. Process 3-4 files to see a trend.
-
-**"Upload failed in UI"**
--   Check `make logs`. The backend might be busy processing the previous file (CPU allows 1 concurrent request by default).
-
-**"Model download is slow"**
--   The first run downloads ~2GB of models to `./model_cache`. This is a one-time process.
-
 ## Screenshots
 
 ![Dashboard](screenshots/dashboard.png)
 ![API's](screenshots/apis.png)
 ![Grafana](screenshots/grafana.png)
 ![Prometheus](screenshots/prometheus.png)
+
